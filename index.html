@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Àbùlà — Lokoja Food Delivery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g: #1B6B2F;
+  --g2: #2A8A42;
+  --g3: #E8F5EC;
+  --y: #F5C518;
+  --y2: #FFF9D6;
+  --yd: #C9A000;
+  --w: #FAFAF8;
+  --blk: #0D0D0D;
+  --blk2: #1C1C1E;
+  --gray: #6B6B6B;
+  --gl: #F2F2F0;
+  --gb: #E5E5E2;
+  --r: 20px;
+  --rs: 14px;
+  --pill: 100px;
+  --sh: 0 4px 24px rgba(0,0,0,0.08);
+  --sh2: 0 8px 40px rgba(0,0,0,0.14);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--w);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+/* ── PHONE SHELL ── */
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--w);
+}
+
+#phone {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--w);
+  border-radius: 0;
+  overflow: hidden;
+  position: relative;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--w);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(30px);
+  transition: opacity .28s ease, transform .28s ease;
+  overflow: hidden;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+.screen.exit {
+  opacity: 0;
+  transform: translateX(-30px);
+  pointer-events: none;
+}
+
+.scroll { flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ── STATUS BAR ── */
+.sb {
+  display: none;
+}
+.sb.dark { background: transparent; }
+.sb-time { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600; color: var(--blk); }
+.sb-time.light { color: white; }
+.sb-icons { display: flex; gap: 5px; align-items: center; }
+.sb-icons svg { width: 15px; height: 12px; fill: var(--blk); }
+.sb-icons.light svg { fill: white; }
+
+/* ── NAV BAR ── */
+.nav {
+  display: flex;
+  background: rgba(250,250,248,.96);
+  backdrop-filter: blur(24px);
+  border-top: 1px solid var(--gb);
+  padding: 6px 4px max(20px, env(safe-area-inset-bottom, 20px));
+  flex-shrink: 0;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: background .15s;
+}
+.nav-btn .ni { font-size: 22px; transition: transform .2s; }
+.nav-btn .nl { font-size: 10px; font-weight: 500; color: var(--gray); letter-spacing: .2px; }
+.nav-btn.active .nl { color: var(--yd); font-weight: 700; }
+.nav-btn.active .ni { transform: scale(1.1); }
+.nav-btn.active { background: var(--y2); }
+
+/* ── BUTTONS ── */
+.btn {
+  border: none;
+  border-radius: var(--pill);
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .12s, opacity .12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn:active { transform: scale(.97); opacity: .9; }
+.btn-green { background: var(--g); color: white; }
+.btn-yellow { background: var(--y); color: var(--blk); }
+.btn-outline { background: transparent; border: 2px solid var(--gb); color: var(--blk); }
+.btn-lg { font-size: 16px; padding: 18px 24px; width: 100%; }
+.btn-md { font-size: 14px; padding: 13px 20px; }
+.btn-sm { font-size: 12px; padding: 9px 16px; }
+
+/* ── BACK BTN ── */
+.back-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  backdrop-filter: blur(10px);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.12);
+  transition: transform .12s;
+  flex-shrink: 0;
+}
+.back-btn:active { transform: scale(.92); }
+
+/* ── CHIPS ── */
+.chip-row { display: flex; gap: 10px; overflow-x: auto; padding: 0 24px; }
+.chip-row::-webkit-scrollbar { display: none; }
+.chip {
+  display: flex; align-items: center; gap: 7px;
+  border: 1.5px solid var(--gb);
+  border-radius: var(--pill);
+  padding: 9px 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: 13px; font-weight: 600;
+  color: var(--blk);
+  background: white;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.chip.on { background: var(--y); border-color: var(--y); }
+
+/* ── CARDS ── */
+.card {
+  background: white;
+  border-radius: var(--r);
+  border: 1px solid var(--gb);
+  overflow: hidden;
+  box-shadow: var(--sh);
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.card:active { transform: scale(.98); }
+
+/* ── INPUT ── */
+.inp {
+  width: 100%;
+  border: 1.5px solid var(--gb);
+  border-radius: var(--rs);
+  padding: 14px 16px;
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  background: white;
+  color: var(--blk);
+  outline: none;
+  transition: border-color .15s;
+}
+.inp:focus { border-color: var(--g); }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--pill);
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+.badge-yellow { background: var(--y); color: var(--blk); }
+.badge-green { background: var(--g); color: white; }
+.badge-white { background: rgba(255,255,255,.92); color: var(--blk); }
+.badge-red { background: #FF3B30; color: white; }
+
+/* ── SECTION HEADER ── */
+.sh-row { display: flex; justify-content: space-between; align-items: center; padding: 0 24px; margin-bottom: 14px; }
+.sh-title { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: var(--blk); }
+.sh-link { font-size: 13px; font-weight: 600; color: var(--g); cursor: pointer; }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--gb); margin: 0 24px; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 110px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--blk2);
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--pill);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: all .3s;
+  white-space: nowrap;
+  z-index: 9999;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  width: 100%;
+  background: var(--w);
+  border-radius: 28px 28px 0 0;
+  padding: 12px 0 40px;
+  transform: translateY(100%);
+  transition: transform .28s cubic-bezier(.32,0,.67,0);
+  max-height: 80%;
+  overflow-y: auto;
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle { width: 36px; height: 4px; background: var(--gb); border-radius: 2px; margin: 0 auto 20px; }
+
+/* ═══════════════════════════════════
+   SCREEN 1 — SPLASH
+═══════════════════════════════════ */
+#s-splash {
+  background: var(--g);
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+.splash-glow {
+  position: absolute;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(245,197,24,.25) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse { 0%,100%{opacity:.5;transform:scale(1)} 50%{opacity:1;transform:scale(1.15)} }
+.splash-logo { font-size: 80px; margin-bottom: 16px; z-index:1; animation: logoIn .8s .2s both; }
+@keyframes logoIn { from{transform:scale(.5);opacity:0} to{transform:scale(1);opacity:1} }
+.splash-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+  color: var(--y);
+  letter-spacing: -1.5px;
+  z-index: 1;
+  animation: fadeUp .7s .5s both;
+}
+.splash-tag {
+  color: rgba(255,255,255,.65);
+  font-size: 15px;
+  margin-top: 8px;
+  z-index: 1;
+  animation: fadeUp .7s .7s both;
+}
+@keyframes fadeUp { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+.splash-loader {
+  display: flex; gap: 8px;
+  margin-top: 48px;
+  z-index: 1;
+  animation: fadeUp .7s .9s both;
+}
+.sl-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); }
+.sl-dot.a { background: var(--y); width: 24px; border-radius: 4px; }
+
+/* ═══════════════════════════════════
+   SCREEN 2 — ONBOARDING
+═══════════════════════════════════ */
+#s-onboard { background: var(--w); }
+.ob-hero {
+  height: 380px;
+  background: linear-gradient(160deg, var(--g) 0%, #0D3D1A 100%);
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.ob-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(245,197,24,.08);
+}
+.ob-emoji { font-size: 100px; z-index:1; }
+.ob-content { padding: 32px 28px; }
+.ob-title { font-family:'Sora',sans-serif; font-size:30px; font-weight:800; color:var(--blk); line-height:1.2; margin-bottom:12px; }
+.ob-title span { color: var(--g); }
+.ob-sub { font-size:15px; color:var(--gray); line-height:1.6; margin-bottom:32px; }
+.ob-dots { display:flex; gap:7px; margin-bottom:28px; }
+.ob-dot { width:8px;height:8px;border-radius:50%;background:var(--gb); }
+.ob-dot.a { background:var(--g);width:22px;border-radius:4px; }
+
+/* ═══════════════════════════════════
+   SCREEN 3 — LOGIN
+═══════════════════════════════════ */
+#s-login { background: var(--w); }
+.login-top {
+  height: 240px;
+  background: linear-gradient(145deg, var(--g) 0%, #0D3D1A 100%);
+  display: flex; flex-direction:column;
+  align-items: center; justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.login-logo { font-size:48px; margin-bottom:8px; }
+.login-brand { font-family:'Sora',sans-serif; font-size:28px; font-weight:800; color:var(--y); }
+.login-sub { color:rgba(255,255,255,.6); font-size:13px; margin-top:4px; }
+.login-form { padding:28px 24px; }
+.form-label { font-size:12px; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; display:block; }
+.form-group { margin-bottom:20px; }
+.inp-wrap { position:relative; }
+.inp-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:16px; }
+.inp-pad { padding-left:44px; }
+.or-row { display:flex; align-items:center; gap:12px; margin:24px 0; }
+.or-line { flex:1; height:1px; background:var(--gb); }
+.or-text { font-size:12px; color:var(--gray); font-weight:600; }
+.social-btn {
+  width:100%;
+  border:1.5px solid var(--gb);
+  border-radius:var(--rs);
+  padding:13px;
+  background:white;
+  font-size:14px;
+  font-weight:600;
+  color:var(--blk);
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  margin-bottom:12px;
+  transition: background .15s;
+}
+.social-btn:hover { background:var(--gl); }
+.login-footer { text-align:center; padding:0 24px 32px; }
+.login-footer p { font-size:13px; color:var(--gray); }
+.login-footer span { color:var(--g); font-weight:700; cursor:pointer; }
+
+/* ═══════════════════════════════════
+   SCREEN 4 — HOME
+═══════════════════════════════════ */
+#s-home { }
+.home-top {
+  background: var(--w);
+  padding: max(env(safe-area-inset-top, 0px), 16px) 24px 16px;
+  flex-shrink: 0;
+}
+.home-loc-row { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.loc-tag { display:flex; align-items:center; gap:6px; }
+.loc-pin { font-size:16px; }
+.loc-city { font-weight:700; font-size:14px; color:var(--blk); }
+.loc-sub { font-size:12px; color:var(--gray); }
+.loc-chevron { font-size:12px; color:var(--gray); }
+.avatar-btn { margin-left:auto; width:40px;height:40px; background:var(--y); border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:18px; cursor:pointer; border:none; position:relative; }
+.notif-dot { position:absolute; top:2px;right:2px; width:10px;height:10px; background:#FF3B30; border-radius:50%; border:2px solid var(--w); }
+.home-greeting { font-family:'Sora',sans-serif; font-size:24px; font-weight:800; color:var(--blk); line-height:1.2; }
+.home-greeting em { font-style:normal; color:var(--g); }
+.search-bar {
+  display:flex; align-items:center; gap:12px;
+  background:var(--gl);
+  border-radius:var(--pill);
+  padding:13px 18px;
+  margin:0 24px 20px;
+  cursor:pointer;
+  border: 1.5px solid transparent;
+  transition: border-color .15s;
+}
+.search-bar:hover { border-color:var(--gb); }
+.search-icon { font-size:16px; color:var(--gray); }
+.search-ph { font-size:14px; color:#ABABAB; }
+.search-filter { margin-left:auto; font-size:18px; }
+
+/* PROMO */
+.promo-card {
+  margin:0 24px 28px;
+  background: linear-gradient(135deg, var(--g) 0%, #0D3D1A 100%);
+  border-radius:var(--r);
+  padding:22px;
+  display:flex; justify-content:space-between; align-items:center;
+  position:relative; overflow:hidden; cursor:pointer;
+}
+.promo-card::before { content:''; position:absolute; width:200px;height:200px; background:rgba(245,197,24,.1); border-radius:50%; right:-50px;top:-70px; }
+.promo-card::after { content:''; position:absolute; width:120px;height:120px; background:rgba(245,197,24,.06); border-radius:50%; right:80px;bottom:-40px; }
+.promo-left { z-index:1; }
+.promo-right { font-size:56px; z-index:1; }
+.promo-title { font-family:'Sora',sans-serif; font-size:21px; font-weight:800; color:white; line-height:1.2; margin:8px 0 4px; }
+.promo-desc { font-size:12px; color:rgba(255,255,255,.65); }
+
+/* RESTAURANT CARD */
+.rest-list { display:flex; flex-direction:column; gap:16px; padding:0 24px; margin-bottom:28px; }
+.rest-card { }
+.rest-img {
+  height:160px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:64px;
+  position:relative;
+  overflow:hidden;
+}
+.rest-img::after { content:''; position:absolute;inset:0; background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.2)); }
+.rest-info { padding:14px 16px 16px; }
+.rest-name { font-family:'Sora',sans-serif; font-size:16px; font-weight:700; color:var(--blk); margin-bottom:8px; }
+.rest-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.rm-item { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--gray); font-weight:500; }
+.rm-dot { width:3px;height:3px; background:var(--gb); border-radius:50%; }
+.star { color:#FF9500; }
+.heart-btn { position:absolute; top:12px;right:12px; z-index:5; width:34px;height:34px; background:rgba(255,255,255,.9); border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:16px; cursor:pointer; border:none; transition:transform .15s; }
+.heart-btn:active { transform:scale(.85); }
+
+/* HORIZONTAL SCROLL CARDS */
+.h-scroll { display:flex; gap:14px; overflow-x:auto; padding:0 24px; margin-bottom:28px; }
+.h-scroll::-webkit-scrollbar { display:none; }
+.h-card { flex-shrink:0; width:200px; }
+
+/* ═══════════════════════════════════
+   SCREEN 5 — SEARCH
+═══════════════════════════════════ */
+#s-search { }
+.search-top { padding:8px 24px 16px; background:var(--w); flex-shrink:0; }
+.search-input-row { display:flex; gap:12px; align-items:center; }
+.search-inp-wrap { flex:1; position:relative; }
+.search-inp { padding-left:44px; padding-right:16px; }
+.search-inp-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:17px; }
+.search-result { display:flex; align-items:center; gap:14px; padding:14px 24px; cursor:pointer; transition:background .1s; }
+.search-result:hover { background:var(--gl); }
+.search-result-icon { width:48px;height:48px; border-radius:14px; display:flex;align-items:center;justify-content:center; font-size:24px; flex-shrink:0; }
+.search-result-name { font-weight:600; font-size:14px; color:var(--blk); }
+.search-result-sub { font-size:12px; color:var(--gray); margin-top:2px; }
+.search-result-arrow { margin-left:auto; color:var(--gray); font-size:16px; }
+.recent-tag { display:flex; align-items:center; gap:8px; padding:10px 24px; cursor:pointer; transition:background .1s; }
+.recent-tag:hover { background:var(--gl); }
+.rt-icon { width:36px;height:36px; background:var(--gl); border-radius:10px; display:flex;align-items:center;justify-content:center; font-size:16px; }
+.rt-text { font-size:14px; color:var(--blk); font-weight:500; }
+
+/* ═══════════════════════════════════
+   SCREEN 6 — RESTAURANT DETAIL
+═══════════════════════════════════ */
+#s-restaurant { }
+.r-hero {
+  height:260px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:90px;
+  position:relative;
+  flex-shrink:0;
+  overflow:hidden;
+}
+.r-hero-overlay { position:absolute;inset:0; background:linear-gradient(to bottom,rgba(0,0,0,.1) 0%,rgba(0,0,0,.45) 100%); }
+.r-hero-btns { position:absolute; top:0;left:0;right:0; display:flex; justify-content:space-between; align-items:flex-start; padding:56px 20px 0; z-index:5; }
+.r-hero-info { position:absolute; bottom:20px; left:20px; z-index:5; }
+.r-hero-name { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; color:white; }
+.r-meta-row { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+.r-chip { background:rgba(255,255,255,.18); backdrop-filter:blur(10px); border-radius:var(--pill); padding:5px 12px; font-size:11px; font-weight:600; color:white; display:flex;align-items:center;gap:5px; }
+
+.menu-cat-tabs { display:flex; gap:0; overflow-x:auto; padding:0 24px; border-bottom:1px solid var(--gb); flex-shrink:0; }
+.menu-cat-tabs::-webkit-scrollbar { display:none; }
+.mct { padding:14px 16px; font-size:13px; font-weight:600; color:var(--gray); cursor:pointer; border-bottom:2.5px solid transparent; white-space:nowrap; transition:all .15s; }
+.mct.on { color:var(--g); border-bottom-color:var(--g); }
+
+.menu-section { padding:20px 24px 0; }
+.menu-section-title { font-family:'Sora',sans-serif; font-size:15px; font-weight:700; color:var(--blk); margin-bottom:14px; }
+.menu-item {
+  display:flex; gap:14px;
+  background:white; border:1px solid var(--gb);
+  border-radius:var(--rs); padding:14px;
+  margin-bottom:12px; cursor:pointer;
+  transition:transform .12s, box-shadow .12s;
+}
+.menu-item:active { transform:scale(.99); }
+.mi-img { width:70px;height:70px; border-radius:12px; display:flex;align-items:center;justify-content:center; font-size:36px; flex-shrink:0; }
+.mi-body { flex:1; }
+.mi-name { font-family:'Sora',sans-serif; font-size:14px; font-weight:700; color:var(--blk); margin-bottom:4px; }
+.mi-desc { font-size:12px; color:var(--gray); line-height:1.4; margin-bottom:8px; }
+.mi-price { font-size:15px; font-weight:700; color:var(--g); }
+.mi-add { width:32px;height:32px; background:var(--g); border-radius:50%; display:flex;align-items:center;justify-content:center; color:white; font-size:20px; cursor:pointer; border:none; flex-shrink:0; align-self:flex-end; transition:transform .12s; }
+.mi-add:active { transform:scale(.88); }
+.mi-count { display:flex;align-items:center;gap:8px; align-self:flex-end; }
+.mi-count .cnt-btn { width:28px;height:28px; border-radius:50%; border:1.5px solid var(--gb); background:white; font-size:16px; display:flex;align-items:center;justify-content:center; cursor:pointer; }
+.mi-count .cnt-n { font-weight:700;font-size:14px;color:var(--blk);min-width:16px;text-align:center; }
+
+.cart-fab {
+  position:absolute; bottom:90px; left:24px; right:24px;
+  background:var(--g); color:white;
+  border:none; border-radius:var(--pill);
+  padding:18px 24px;
+  display:flex; align-items:center; justify-content:space-between;
+  cursor:pointer; z-index:50;
+  box-shadow:0 8px 32px rgba(27,107,47,.4);
+  font-family:'Sora',sans-serif; font-weight:700; font-size:15px;
+  transition:transform .15s;
+}
+.cart-fab:active { transform:scale(.98); }
+.cart-fab.hidden { display:none; }
+.cfab-count { background:var(--y); color:var(--blk); width:26px;height:26px; border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:13px; font-weight:800; }
+
+/* ═══════════════════════════════════
+   SCREEN 7 — CART
+═══════════════════════════════════ */
+#s-cart { }
+.cart-header { padding:56px 24px 20px; flex-shrink:0; }
+.cart-title { font-family:'Sora',sans-serif; font-size:28px; font-weight:800; color:var(--blk); }
+.cart-from { font-size:13px; color:var(--gray); margin-top:4px; }
+.cart-items { padding:0 24px; }
+.ci {
+  display:flex; align-items:center; gap:14px;
+  background:white; border:1px solid var(--gb);
+  border-radius:var(--rs); padding:14px; margin-bottom:12px;
+}
+.ci-img { width:54px;height:54px; border-radius:10px; background:var(--gl); display:flex;align-items:center;justify-content:center; font-size:28px; flex-shrink:0; }
+.ci-body { flex:1; }
+.ci-name { font-weight:600; font-size:14px; color:var(--blk); }
+.ci-price { font-size:13px; color:var(--g); font-weight:700; margin-top:3px; }
+.ci-qty { display:flex;align-items:center;gap:8px; }
+.ci-btn { width:28px;height:28px; border-radius:50%; border:1.5px solid var(--gb); background:white; font-size:15px; display:flex;align-items:center;justify-content:center; cursor:pointer; transition:background .1s; }
+.ci-btn:hover { background:var(--gl); }
+.ci-n { font-weight:700;font-size:14px;color:var(--blk);min-width:18px;text-align:center; }
+
+.cart-address { margin:4px 24px 0; background:var(--g3); border:1px solid rgba(27,107,47,.15); border-radius:var(--rs); padding:14px 16px; display:flex;gap:12px;align-items:center; cursor:pointer; }
+.ca-icon { font-size:20px; }
+.ca-body { flex:1; }
+.ca-title { font-weight:700; font-size:13px; color:var(--blk); }
+.ca-sub { font-size:12px; color:var(--gray); margin-top:2px; }
+.ca-ch { color:var(--g); font-size:13px; font-weight:700; }
+
+.promo-row { margin:16px 24px; display:flex; gap:10px; }
+.promo-inp { flex:1; border-radius:var(--pill) !important; padding:13px 18px !important; }
+.promo-apply { border-radius:var(--pill); border:none; background:var(--y); font-weight:700; font-size:13px; padding:13px 18px; cursor:pointer; white-space:nowrap; }
+
+.order-summary { margin:0 24px; background:white; border:1px solid var(--gb); border-radius:var(--r); padding:20px; }
+.os-row { display:flex; justify-content:space-between; font-size:14px; margin-bottom:12px; color:var(--gray); }
+.os-row.total { font-weight:700; color:var(--blk); font-size:16px; margin-bottom:0; padding-top:14px; border-top:1px solid var(--gb); }
+
+.payment-row { margin:16px 24px; background:white; border:1px solid var(--gb); border-radius:var(--rs); padding:14px 16px; display:flex;gap:12px;align-items:center; cursor:pointer; }
+.pay-icon { font-size:22px; }
+.pay-title { font-weight:700; font-size:14px; color:var(--blk); }
+.pay-sub { font-size:12px; color:var(--gray); }
+.pay-ch { margin-left:auto; color:var(--gray); font-size:20px; }
+
+.checkout-btn-wrap { padding:0 24px 32px; margin-top:16px; }
+
+/* ═══════════════════════════════════
+   SCREEN 8 — ORDER PLACED
+═══════════════════════════════════ */
+#s-placed {
+  background:var(--g);
+  align-items:center; justify-content:center;
+}
+.placed-anim { font-size:90px; animation:bounceIn .6s .2s both; }
+@keyframes bounceIn {
+  0%{transform:scale(.3);opacity:0}
+  60%{transform:scale(1.1)}
+  80%{transform:scale(.95)}
+  100%{transform:scale(1);opacity:1}
+}
+.placed-title { font-family:'Sora',sans-serif; font-size:28px; font-weight:800; color:white; margin:20px 0 8px; text-align:center; }
+.placed-sub { font-size:14px; color:rgba(255,255,255,.65); text-align:center; padding:0 32px; line-height:1.5; }
+.placed-id { background:rgba(255,255,255,.12); border-radius:var(--pill); padding:10px 20px; margin:20px 0; font-family:'Sora',sans-serif; font-weight:700; color:var(--y); font-size:14px; }
+.placed-btns { display:flex; flex-direction:column; gap:12px; width:calc(100% - 48px); margin-top:8px; }
+
+/* ═══════════════════════════════════
+   SCREEN 9 — ORDER TRACKING
+═══════════════════════════════════ */
+#s-track { }
+.track-top { padding:56px 24px 16px; flex-shrink:0; }
+.track-live { display:flex;align-items:center;gap:8px; margin-bottom:8px; }
+.live-dot { width:10px;height:10px; border-radius:50%; background:var(--g); animation:pulse 1.8s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(27,107,47,.4)} 50%{box-shadow:0 0 0 8px rgba(27,107,47,0)} }
+.live-text { font-size:13px; font-weight:600; color:var(--g); }
+.track-title { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; color:var(--blk); }
+.track-id { font-size:13px; color:var(--gray); margin-top:4px; }
+
+.map-box {
+  margin:0 24px;
+  height:210px;
+  background:linear-gradient(135deg, #E8F5EC, #d0ead6);
+  border-radius:var(--r);
+  position:relative; overflow:hidden;
+  border:1px solid rgba(27,107,47,.15);
+  flex-shrink:0;
+}
+.map-grid { position:absolute;inset:0; }
+.map-grid line { stroke:rgba(27,107,47,.15); stroke-width:1.5; }
+.map-route { position:absolute;inset:0; }
+.map-rider {
+  position:absolute; bottom:48px; left:60px;
+  width:40px;height:40px;
+  background:var(--y);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  box-shadow:0 0 0 6px rgba(245,197,24,.25);
+  animation:riderMove 4s ease-in-out infinite;
+  z-index:3;
+}
+@keyframes riderMove {
+  0%,100%{left:60px;bottom:48px}
+  33%{left:100px;bottom:70px}
+  66%{left:150px;bottom:55px}
+}
+.map-dest { position:absolute; bottom:24px; right:32px; font-size:28px; z-index:3; }
+.map-eta { position:absolute; top:14px; right:14px; background:var(--g); color:white; padding:8px 14px; border-radius:var(--pill); font-size:12px; font-weight:700; }
+.map-restaurant { position:absolute; top:14px; left:14px; font-size:22px; }
+
+.track-steps { padding:20px 24px; }
+.ts { display:flex; gap:16px; }
+.ts-left { display:flex; flex-direction:column; align-items:center; }
+.ts-dot { width:30px;height:30px; border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:13px; font-weight:800; flex-shrink:0; }
+.ts-dot.done { background:var(--g); color:white; }
+.ts-dot.now { background:var(--y); color:var(--blk); animation:pulse 2s infinite; }
+.ts-dot.next { background:var(--gl); color:var(--gray); }
+.ts-line { width:2px; flex:1; min-height:24px; margin:4px 0; border-radius:2px; }
+.ts-line.done { background:var(--g); }
+.ts-line.next { background:var(--gb); }
+.ts-content { padding-bottom:22px; padding-top:4px; flex:1; }
+.ts-title { font-weight:700; font-size:14px; color:var(--blk); }
+.ts-sub { font-size:12px; color:var(--gray); margin-top:3px; }
+
+.rider-card { margin:0 24px 20px; background:white; border:1px solid var(--gb); border-radius:var(--r); padding:16px; display:flex;align-items:center;gap:14px; }
+.rider-av { width:52px;height:52px; background:var(--y); border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:26px; flex-shrink:0; }
+.rider-name { font-weight:700; font-size:15px; color:var(--blk); }
+.rider-meta { font-size:12px; color:var(--gray); margin-top:3px; }
+.rider-acts { margin-left:auto; display:flex; gap:10px; }
+.rider-act-btn { width:40px;height:40px; border-radius:50%; border:1.5px solid var(--gb); background:white; font-size:18px; display:flex;align-items:center;justify-content:center; cursor:pointer; transition:background .12s; }
+.rider-act-btn:hover { background:var(--gl); }
+
+/* ═══════════════════════════════════
+   SCREEN 10 — ORDERS HISTORY
+═══════════════════════════════════ */
+#s-orders { }
+.orders-top { padding:56px 24px 20px; flex-shrink:0; }
+.orders-title { font-family:'Sora',sans-serif; font-size:28px; font-weight:800; color:var(--blk); }
+.order-tabs { display:flex; gap:0; padding:0 24px; border-bottom:1px solid var(--gb); flex-shrink:0; }
+.ot { padding:12px 16px; font-size:13px; font-weight:600; color:var(--gray); cursor:pointer; border-bottom:2.5px solid transparent; white-space:nowrap; transition:all .15s; }
+.ot.on { color:var(--g); border-bottom-color:var(--g); }
+.order-card { margin:16px 24px 0; background:white; border:1px solid var(--gb); border-radius:var(--r); overflow:hidden; cursor:pointer; transition:transform .12s; }
+.order-card:active { transform:scale(.99); }
+.order-card-top { display:flex; align-items:center; gap:14px; padding:14px 16px; }
+.oc-icon { width:50px;height:50px; border-radius:14px; display:flex;align-items:center;justify-content:center; font-size:26px; flex-shrink:0; }
+.oc-rest { font-family:'Sora',sans-serif; font-weight:700; font-size:14px; color:var(--blk); }
+.oc-items { font-size:12px; color:var(--gray); margin-top:3px; }
+.oc-price { font-weight:700; font-size:14px; color:var(--blk); margin-left:auto; }
+.order-card-foot { background:var(--gl); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; }
+.ocf-status { font-size:12px; font-weight:700; }
+.ocf-date { font-size:11px; color:var(--gray); }
+.ocf-reorder { font-size:12px; font-weight:700; color:var(--g); cursor:pointer; }
+
+/* ═══════════════════════════════════
+   SCREEN 11 — PROFILE
+═══════════════════════════════════ */
+#s-profile { }
+.profile-top {
+  background:linear-gradient(145deg, var(--g) 0%, #0D3D1A 100%);
+  padding:env(safe-area-inset-top, 20px) 24px 28px;
+  padding-top:max(env(safe-area-inset-top, 0px), 24px);
+  display:flex; flex-direction:column; align-items:center;
+  flex-shrink:0; position:relative; overflow:hidden;
+}
+.profile-avatar { width:80px;height:80px; background:var(--y); border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:38px; margin-bottom:12px; border:3px solid rgba(255,255,255,.2); }
+.profile-name { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; color:white; }
+.profile-phone { font-size:13px; color:rgba(255,255,255,.6); margin-top:4px; }
+.profile-stats { display:flex; gap:0; margin-top:20px; width:100%; background:rgba(255,255,255,.1); border-radius:var(--rs); overflow:hidden; }
+.ps-item { flex:1; text-align:center; padding:14px; }
+.ps-num { font-family:'Sora',sans-serif; font-size:20px; font-weight:800; color:var(--y); }
+.ps-label { font-size:11px; color:rgba(255,255,255,.6); margin-top:3px; }
+.ps-div { width:1px; background:rgba(255,255,255,.15); }
+
+.profile-section { padding:20px 24px 0; }
+.profile-section-title { font-size:12px; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:.6px; margin-bottom:12px; }
+.profile-item { display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--gb); cursor:pointer; transition:opacity .1s; }
+.profile-item:last-child { border-bottom:none; }
+.profile-item:hover { opacity:.75; }
+.pi-icon { width:40px;height:40px; border-radius:12px; display:flex;align-items:center;justify-content:center; font-size:20px; flex-shrink:0; }
+.pi-text { flex:1; }
+.pi-title { font-weight:600; font-size:14px; color:var(--blk); }
+.pi-sub { font-size:12px; color:var(--gray); margin-top:2px; }
+.pi-arrow { color:var(--gray); font-size:16px; }
+
+/* ═══════════════════════════════════
+   SCREEN 12 — RIDER SIGNUP
+═══════════════════════════════════ */
+#s-rider { }
+.rider-hero {
+  height:220px;
+  background:linear-gradient(135deg, var(--y) 0%, #D4A800 100%);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden; flex-shrink:0;
+}
+.rider-hero-emoji { font-size:90px; }
+.rider-hero-back { position:absolute; top:56px; left:20px; }
+.rh-bg-circle { position:absolute; border-radius:50%; background:rgba(0,0,0,.05); }
+.rider-form { padding:24px; }
+.rider-form-title { font-family:'Sora',sans-serif; font-size:24px; font-weight:800; color:var(--blk); margin-bottom:6px; }
+.rider-form-sub { font-size:14px; color:var(--gray); margin-bottom:24px; line-height:1.5; }
+.rider-perks { display:flex; gap:12px; margin-bottom:24px; }
+.rp { flex:1; background:var(--g3); border-radius:var(--rs); padding:14px 12px; text-align:center; }
+.rp-icon { font-size:24px; margin-bottom:6px; }
+.rp-title { font-size:12px; font-weight:700; color:var(--g); }
+.rp-sub { font-size:11px; color:var(--gray); margin-top:3px; }
+.vehicle-choice { display:flex; gap:12px; margin-bottom:20px; }
+.vc { flex:1; border:2px solid var(--gb); border-radius:var(--rs); padding:16px 12px; text-align:center; cursor:pointer; transition:all .15s; }
+.vc.on { border-color:var(--g); background:var(--g3); }
+.vc-icon { font-size:32px; margin-bottom:8px; }
+.vc-label { font-size:13px; font-weight:700; color:var(--blk); }
+
+/* ═══════════════════════════════════
+   SCREEN 13 — NOTIFICATIONS
+═══════════════════════════════════ */
+#s-notif { }
+.notif-top { padding:56px 24px 16px; flex-shrink:0; }
+.notif-title { font-family:'Sora',sans-serif; font-size:28px; font-weight:800; color:var(--blk); }
+.notif-item { display:flex; align-items:flex-start; gap:14px; padding:16px 24px; border-bottom:1px solid var(--gb); cursor:pointer; transition:background .1s; }
+.notif-item:hover { background:var(--gl); }
+.notif-item.unread { background:rgba(27,107,47,.04); }
+.ni-icon { width:44px;height:44px; border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:22px; flex-shrink:0; }
+.ni-body { flex:1; }
+.ni-title { font-weight:700; font-size:14px; color:var(--blk); }
+.ni-sub { font-size:13px; color:var(--gray); margin-top:3px; line-height:1.4; }
+.ni-time { font-size:11px; color:var(--gray); margin-top:5px; }
+.ni-dot { width:8px;height:8px; border-radius:50%; background:var(--g); flex-shrink:0; margin-top:6px; }
+
+/* ═══════════════════════════════════
+   UTILITIES
+═══════════════════════════════════ */
+.spacer-bottom { height: 24px; }
+.green-text { color: var(--g); }
+.yellow-text { color: var(--yd); }
+.sora { font-family: 'Sora', sans-serif; }
+</style>
+</head>
+<body>
+
+<div id="app">
+<div id="phone">
+
+<!-- ████ SCREEN: SPLASH ████ -->
+<div id="s-splash" class="screen active">
+  <div class="splash-glow"></div>
+  <div class="splash-logo">🍛</div>
+  <div class="splash-name">Àbùlà</div>
+  <div class="splash-tag">Lokoja delivered fast ⚡</div>
+  <div class="splash-loader">
+    <div class="sl-dot a"></div>
+    <div class="sl-dot"></div>
+    <div class="sl-dot"></div>
+  </div>
+</div>
+
+<!-- ████ SCREEN: ONBOARDING ████ -->
+<div id="s-onboard" class="screen">
+  <div class="ob-hero">
+    <div class="ob-circle" style="width:250px;height:250px;right:-80px;top:-80px;"></div>
+    <div class="ob-circle" style="width:140px;height:140px;left:-40px;bottom:-40px;"></div>
+    <div class="ob-emoji" id="ob-emoji">🍛</div>
+  </div>
+  <div class="scroll">
+    <div class="ob-content">
+      <div class="ob-dots">
+        <div class="ob-dot a" id="od0"></div>
+        <div class="ob-dot" id="od1"></div>
+        <div class="ob-dot" id="od2"></div>
+      </div>
+      <div class="ob-title" id="ob-title">Your favourite<br><span>Lokoja food</span>,<br>delivered fast</div>
+      <div class="ob-sub" id="ob-sub">From jollof rice to suya — get anything from your favourite local spots in minutes, delivered by trusted Okada riders.</div>
+      <button class="btn btn-green btn-lg" id="ob-next-btn" onclick="obNext()">Get Started →</button>
+      <div style="text-align:center;margin-top:16px;cursor:pointer;font-size:13px;color:var(--gray);" onclick="goTo('s-login')">Skip</div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ SCREEN: LOGIN ████ -->
+<div id="s-login" class="screen">
+  <div class="login-top">
+    <div class="login-logo">🍛</div>
+    <div class="login-brand">Àbùlà</div>
+    <div class="login-sub">Sign in to continue</div>
+  </div>
+  <div class="scroll">
+    <div class="login-form">
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <div class="inp-wrap">
+          <span class="inp-icon">📱</span>
+          <input class="inp inp-pad" type="tel" placeholder="+234 800 000 0000" id="phone-inp">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="inp-wrap">
+          <span class="inp-icon">🔒</span>
+          <input class="inp inp-pad" type="password" placeholder="Enter your password">
+        </div>
+      </div>
+      <div style="text-align:right;margin-top:-10px;margin-bottom:20px;"><span style="font-size:13px;color:var(--g);font-weight:600;cursor:pointer;">Forgot password?</span></div>
+      <button class="btn btn-green btn-lg" onclick="goTo('s-home')">Sign In</button>
+      <div class="or-row"><div class="or-line"></div><div class="or-text">OR CONTINUE WITH</div><div class="or-line"></div></div>
+      <button class="social-btn" onclick="goTo('s-home')"><span style="font-size:18px;">🇳🇬</span> Continue with Google</button>
+      <button class="social-btn" onclick="goTo('s-home')"><span style="font-size:18px;">📱</span> Continue with Phone OTP</button>
+    </div>
+    <div class="login-footer">
+      <p>Don't have an account? <span onclick="goTo('s-home')">Sign up free</span></p>
+      <p style="margin-top:12px;">Are you a rider? <span onclick="goTo('s-rider')">Join as rider →</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ████ SCREEN: HOME ████ -->
+<div id="s-home" class="screen">
+  <div class="sb">
+    <div class="sb-time">9:41</div>
+    <div class="sb-icons">
+      <svg viewBox="0 0 14 12"><rect x="0" y="3" width="2" height="8" rx="1"/><rect x="3.5" y="2" width="2" height="9" rx="1"/><rect x="7" y="0.5" width="2" height="10.5" rx="1"/><rect x="10.5" y="0" width="2" height="11" rx="1" opacity=".25"/></svg>
+      <svg viewBox="0 0 14 12"><path d="M7 2.5C4.5 2.5 2.2 3.6 0.7 5.4l1.3 1.1C3.2 5 5 4 7 4s3.8 1 5 2.5l1.3-1.1C11.8 3.6 9.5 2.5 7 2.5z"/><path d="M7 6C5.4 6 4 6.7 3.1 7.8l1.3 1C5 8 5.9 7.5 7 7.5s2 .5 2.6 1.3l1.3-1C9 6.7 8.1 6 7 6z"/><circle cx="7" cy="10.5" r="1.5"/></svg>
+      <svg viewBox="0 0 24 12"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke-width="1" stroke="currentColor" fill="none" opacity=".35"/><rect x="1.5" y="1.5" width="15" height="9" rx="2" fill="currentColor"/><path d="M22 4v4a2 2 0 000-4z" opacity=".4"/></svg>
+    </div>
+  </div>
+  <div class="home-top">
+    <div class="home-loc-row">
+      <div class="loc-tag" onclick="toast('📍 Location: Ganaja, Lokoja')">
+        <span class="loc-pin">📍</span>
+        <div>
+          <div><span class="loc-city">Ganaja</span> <span class="loc-chevron">›</span></div>
+          <div class="loc-sub">Lokoja, Kogi State</div>
+        </div>
+      </div>
+      <button class="avatar-btn" onclick="goTo('s-notif')">🔔<span class="notif-dot"></span></button>
+    </div>
+    <div class="home-greeting">Good morning,<br><em>Victor</em> 👋</div>
+  </div>
+  <div class="search-bar" onclick="goTo('s-search')">
+    <span class="search-icon">🔍</span>
+    <span class="search-ph">Jollof, suya, shawarma…</span>
+    <span class="search-filter">⚙️</span>
+  </div>
+  <div class="scroll">
+    <!-- Promo -->
+    <div class="promo-card" onclick="toast('🎉 Code LOKOJA1 applied at checkout!')">
+      <div class="promo-left">
+        <div class="badge badge-yellow">🎉 Launch Offer</div>
+        <div class="promo-title">Free delivery<br>on first order</div>
+        <div class="promo-desc">Use code <strong>LOKOJA1</strong></div>
+      </div>
+      <div class="promo-right">🛵</div>
+    </div>
+
+    <!-- Categories -->
+    <div class="sh-row" style="margin-bottom:14px;">
+      <div class="sh-title">What do you want?</div>
+    </div>
+    <div class="chip-row" style="margin-bottom:24px;">
+      <div class="chip on" onclick="filterCat(this,'all')"><span>🍽️</span> All</div>
+      <div class="chip" onclick="filterCat(this,'rice')"><span>🍛</span> Rice</div>
+      <div class="chip" onclick="filterCat(this,'suya')"><span>🥩</span> Suya</div>
+      <div class="chip" onclick="filterCat(this,'shawarma')"><span>🌯</span> Shawarma</div>
+      <div class="chip" onclick="filterCat(this,'drinks')"><span>🥤</span> Drinks</div>
+      <div class="chip" onclick="filterCat(this,'snacks')"><span>🍰</span> Snacks</div>
+    </div>
+
+    <!-- Featured -->
+    <div class="sh-row"><div class="sh-title">⚡ Open Now</div><div class="sh-link">See all</div></div>
+    <div class="h-scroll" style="margin-bottom:28px;">
+      <div class="h-card card" onclick="openRestaurant(0)">
+        <div class="rest-img" style="background:linear-gradient(135deg,#FF6B35,#E8430F);height:130px;">🍛
+          <div class="badge badge-yellow" style="position:absolute;top:10px;left:10px;z-index:5;">⭐ 4.8</div>
+          <button class="heart-btn" onclick="event.stopPropagation();toggleHeart(this)">🤍</button>
+        </div>
+        <div style="padding:12px;">
+          <div class="rest-name" style="font-size:14px;">Mama Ngozi's</div>
+          <div class="rm-item" style="margin-top:4px;font-size:11px;"><span>🛵</span> ₦500 · 20 min</div>
+        </div>
+      </div>
+      <div class="h-card card" onclick="openRestaurant(1)">
+        <div class="rest-img" style="background:linear-gradient(135deg,#8B4513,#6B3410);height:130px;">🌯
+          <div class="badge badge-yellow" style="position:absolute;top:10px;left:10px;z-index:5;">🔥 Hot</div>
+          <button class="heart-btn" onclick="event.stopPropagation();toggleHeart(this)">🤍</button>
+        </div>
+        <div style="padding:12px;">
+          <div class="rest-name" style="font-size:14px;">Shawarma Spot</div>
+          <div class="rm-item" style="margin-top:4px;font-size:11px;"><span>🛵</span> ₦500 · 25 min</div>
+        </div>
+      </div>
+      <div class="h-card card" onclick="openRestaurant(2)">
+        <div class="rest-img" style="background:linear-gradient(135deg,#CC3300,#991F00);height:130px;">🥩
+          <div class="badge badge-yellow" style="position:absolute;top:10px;left:10px;z-index:5;">🌶️ Spicy</div>
+          <button class="heart-btn" onclick="event.stopPropagation();toggleHeart(this)">❤️</button>
+        </div>
+        <div style="padding:12px;">
+          <div class="rest-name" style="font-size:14px;">Musa Suya</div>
+          <div class="rm-item" style="margin-top:4px;font-size:11px;"><span>🚲</span> ₦400 · 15 min</div>
+        </div>
+      </div>
+      <div class="h-card card" onclick="openRestaurant(3)">
+        <div class="rest-img" style="background:linear-gradient(135deg,#228B22,#155215);height:130px;">🥗
+          <div class="badge badge-green" style="position:absolute;top:10px;left:10px;z-index:5;">🆕 New</div>
+          <button class="heart-btn" onclick="event.stopPropagation();toggleHeart(this)">🤍</button>
+        </div>
+        <div style="padding:12px;">
+          <div class="rest-name" style="font-size:14px;">Veggie Hub</div>
+          <div class="rm-item" style="margin-top:4px;font-size:11px;"><span>🚲</span> ₦350 · 18 min</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Restaurants -->
+    <div class="sh-row"><div class="sh-title">All Restaurants</div><div class="sh-link" onclick="toast('Showing all 18 restaurants')">See all</div></div>
+    <div class="rest-list">
+      <div class="card rest-card" onclick="openRestaurant(0)">
+        <div class="rest-img" style="background:linear-gradient(135deg,#FF6B35,#E8430F);">🍛
+          <div class="badge badge-yellow" style="position:absolute;top:12px;left:12px;z-index:5;">⚡ 20 min</div>
+          <button class="heart-btn" onclick="event.stopPropagation();toggleHeart(this)">🤍</button>
+        </div>
+        <div class="rest-info">
+          <div class="rest-name">Mama Ngozi's Kitchen</div>
+          <div class="rest-meta">
+            <div class="rm-item"><span class="star">★</span> 4.8 (243)</div>
+            <div class="rm-dot"></div>
+            <div class="rm-item">🛵 ₦500</div>
+            <div class="rm-dot"></div>
+            <div class="rm-item">Jollof · Egusi · Swallows</div>
+          </div>
+        </div>
+      </div>
+      <div class="card rest-card" onclick="openRestaurant(1)">
+        <div class="rest-img" style="background:linear-gradient(135deg,#8B4513,#6B3410);">🌯
+          <div class="badge badge-yellow" style="position:absolute;top:12px;left:12px;z-index:5;">🔥 Popular</div>
+          <button class="heart-btn" onclick="event.stopPropagation();toggleHeart(this)">❤️</button>
+        </div>
+        <div class="rest-info">
+          <div class="rest-name">Lokoja Shawarma Spot</div>
+          <div class="rest-meta">
+            <div class="rm-item"><span class="star">★</span> 4.6 (189)</div>
+            <div class="rm-dot"></div>
+            <div class="rm-item">🛵 ₦500</div>
+            <div class="rm-dot"></div>
+            <div class="rm-item">Shawarma · Grills · Burgers</div>
+          </div>
+        </div>
+      </div>
+      <div class="card rest-card" onclick="openRestaurant(2)">
+        <div class="rest-img" style="background:linear-gradient(135deg,#CC3300,#991F00);">🥩
+          <div class="badge badge-white" style="position:absolute;top:12px;left:12px;z-index:5;">🌶️ Spicy</div>
+          <button class="heart-btn" onclick="event.stopPropagation();toggleHeart(this)">🤍</button>
+        </div>
+        <div class="rest-info">
+          <div class="rest-name">Musa Suya Junction</div>
+          <div class="rest-meta">
+            <div class="rm-item"><span class="star">★</span> 4.9 (412)</div>
+            <div class="rm-dot"></div>
+            <div class="rm-item">🚲 ₦400</div>
+            <div class="rm-dot"></div>
+            <div class="rm-item">Suya · Kilishi · Grills</div>
+          </div>
+        </div>
+      </div>
+      <div class="card rest-card" onclick="openRestaurant(3)">
+        <div class="rest-img" style="background:linear-gradient(135deg,#228B22,#155215);">🥗
+          <div class="badge badge-green" style="position:absolute;top:12px;left:12px;z-index:5;">🆕 New</div>
+          <button class="heart-btn" onclick="event.stopPropagation();toggleHeart(this)">🤍</button>
+        </div>
+        <div class="rest-info">
+          <div class="rest-name">Veggie Hub Lokoja</div>
+          <div class="rest-meta">
+            <div class="rm-item"><span class="star">★</span> 4.5 (67)</div>
+            <div class="rm-dot"></div>
+            <div class="rm-item">🚲 ₦350</div>
+            <div class="rm-dot"></div>
+            <div class="rm-item">Salads · Healthy · Smoothies</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rider join -->
+    <div style="margin:24px 24px 8px;">
+      <div style="background:linear-gradient(135deg,var(--y) 0%,var(--yd) 100%);border-radius:var(--r);padding:18px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;" onclick="goTo('s-rider')">
+        <div style="font-size:38px;">🛵</div>
+        <div>
+          <div class="sora" style="font-size:15px;font-weight:700;color:var(--blk);">Ride with Àbùlà</div>
+          <div style="font-size:12px;color:rgba(0,0,0,.55);margin-top:2px;">Okada & bicycle riders welcome</div>
+        </div>
+        <div style="margin-left:auto;background:var(--blk);color:white;border-radius:var(--pill);padding:8px 14px;font-size:12px;font-weight:700;white-space:nowrap;">Join →</div>
+      </div>
+    </div>
+    <div class="spacer-bottom"></div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="navTo('home',this)"><span class="ni">🏠</span><span class="nl">Home</span></button>
+    <button class="nav-btn" onclick="navTo('search',this)"><span class="ni">🔍</span><span class="nl">Search</span></button>
+    <button class="nav-btn" onclick="navTo('cart',this)"><span class="ni">🛒</span><span class="nl">Cart</span></button>
+    <button class="nav-btn" onclick="navTo('orders',this)"><span class="ni">📦</span><span class="nl">Orders</span></button>
+    <button class="nav-btn" onclick="navTo('profile',this)"><span class="ni">👤</span><span class="nl">Me</span></button>
+  </div>
+</div>
+
+<!-- ████ SCREEN: SEARCH ████ -->
+<div id="s-search" class="screen">
+  <div class="sb"><div class="sb-time">9:41</div></div>
+  <div class="search-top">
+    <div class="search-input-row">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="search-inp-wrap" style="flex:1;">
+        <span class="search-inp-icon">🔍</span>
+        <input class="inp search-inp" type="text" placeholder="Search food or restaurant…" id="search-inp" oninput="liveSearch(this.value)" autofocus>
+      </div>
+    </div>
+  </div>
+  <div class="scroll" id="search-scroll">
+    <div id="search-recent">
+      <div style="padding:16px 24px 8px;font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;">Recent searches</div>
+      <div class="recent-tag" onclick="fillSearch('Jollof Rice')"><div class="rt-icon">🕐</div><div class="rt-text">Jollof Rice</div></div>
+      <div class="recent-tag" onclick="fillSearch('Mama Ngozi')"><div class="rt-icon">🕐</div><div class="rt-text">Mama Ngozi's Kitchen</div></div>
+      <div class="recent-tag" onclick="fillSearch('Suya')"><div class="rt-icon">🕐</div><div class="rt-text">Suya</div></div>
+      <div style="padding:16px 24px 8px;font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;">Popular in Lokoja</div>
+      <div class="chip-row" style="flex-wrap:wrap;gap:10px;padding:0 24px 20px;">
+        <div class="chip" onclick="fillSearch('Jollof')">🍛 Jollof Rice</div>
+        <div class="chip" onclick="fillSearch('Suya')">🥩 Suya</div>
+        <div class="chip" onclick="fillSearch('Shawarma')">🌯 Shawarma</div>
+        <div class="chip" onclick="fillSearch('Egusi')">🫕 Egusi Soup</div>
+        <div class="chip" onclick="fillSearch('Zobo')">🧃 Zobo</div>
+        <div class="chip" onclick="fillSearch('Puff Puff')">🍩 Puff Puff</div>
+        <div class="chip" onclick="fillSearch('Kilishi')">🥓 Kilishi</div>
+        <div class="chip" onclick="fillSearch('Eba')">🍲 Eba</div>
+      </div>
+    </div>
+    <div id="search-results" style="display:none;">
+      <div style="padding:8px 24px 4px;font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;" id="results-label">Results</div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ SCREEN: RESTAURANT ████ -->
+<div id="s-restaurant" class="screen">
+  <div style="position:relative;flex-shrink:0;">
+    <div class="r-hero" id="r-hero">
+      <span id="r-hero-emoji">🍛</span>
+      <div class="r-hero-overlay"></div>
+      <div class="r-hero-btns">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <button class="heart-btn" style="position:relative;top:0;right:0;" onclick="toggleHeart(this)">🤍</button>
+      </div>
+      <div class="r-hero-info">
+        <div id="r-name" class="r-hero-name">Mama Ngozi's Kitchen</div>
+        <div class="r-meta-row">
+          <div class="r-chip">⭐ <span id="r-rating">4.8</span></div>
+          <div class="r-chip">⚡ <span id="r-time">20–30</span> min</div>
+          <div class="r-chip">🛵 ₦<span id="r-fee">500</span></div>
+          <div class="r-chip">📍 <span id="r-loc">Ganaja</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="menu-cat-tabs" id="menu-tabs">
+    <div class="mct on" onclick="scrollMenuTo('rice',this)">Rice & Swallows</div>
+    <div class="mct" onclick="scrollMenuTo('proteins',this)">Proteins</div>
+    <div class="mct" onclick="scrollMenuTo('drinks',this)">Drinks</div>
+    <div class="mct" onclick="scrollMenuTo('extras',this)">Extras</div>
+  </div>
+  <div class="scroll" id="menu-scroll">
+    <!-- Rice section -->
+    <div class="menu-section" id="sec-rice">
+      <div class="menu-section-title">🍛 Rice & Swallows</div>
+      <div class="menu-item" onclick="addItem('Party Jollof Rice','🍛',2500,'jollof')">
+        <div class="mi-img" style="background:#FFF0E8;">🍛</div>
+        <div class="mi-body">
+          <div class="mi-name">Party Jollof Rice</div>
+          <div class="mi-desc">Smoky firewood-flavoured. Served with fried chicken & salad.</div>
+          <div class="mi-price">₦2,500</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Party Jollof Rice','🍛',2500,'jollof')">+</button>
+      </div>
+      <div class="menu-item" onclick="addItem('Egusi Soup + Eba','🫕',2000,'egusi')">
+        <div class="mi-img" style="background:#F0F8F0;">🫕</div>
+        <div class="mi-body">
+          <div class="mi-name">Egusi Soup + Eba</div>
+          <div class="mi-desc">Thick Igala-style egusi with assorted meat. Comes with eba or fufu.</div>
+          <div class="mi-price">₦2,000</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Egusi Soup + Eba','🫕',2000,'egusi')">+</button>
+      </div>
+      <div class="menu-item" onclick="addItem('Ofe Onugbu + Fufu','🍖',2200,'ofe')">
+        <div class="mi-img" style="background:#F5F0FF;">🍖</div>
+        <div class="mi-body">
+          <div class="mi-name">Ofe Onugbu + Fufu</div>
+          <div class="mi-desc">Bitter leaf soup with goat meat & stockfish. Traditional Igala recipe.</div>
+          <div class="mi-price">₦2,200</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Ofe Onugbu + Fufu','🍖',2200,'ofe')">+</button>
+      </div>
+      <div class="menu-item" onclick="addItem('Fried Rice + Chicken','🍗',2800,'fried')">
+        <div class="mi-img" style="background:#FFFAE8;">🍗</div>
+        <div class="mi-body">
+          <div class="mi-name">Fried Rice + Chicken</div>
+          <div class="mi-desc">Golden fried rice with veggies, served with one whole fried chicken.</div>
+          <div class="mi-price">₦2,800</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Fried Rice + Chicken','🍗',2800,'fried')">+</button>
+      </div>
+    </div>
+    <!-- Proteins -->
+    <div class="menu-section" id="sec-proteins">
+      <div class="menu-section-title">🥩 Proteins & Sides</div>
+      <div class="menu-item" onclick="addItem('Assorted Meat','🍖',1500,'meat')">
+        <div class="mi-img" style="background:#FFF0E8;">🍖</div>
+        <div class="mi-body">
+          <div class="mi-name">Assorted Meat (per wrap)</div>
+          <div class="mi-desc">Ponmo, shaki, goat meat — spiced and seasoned perfectly.</div>
+          <div class="mi-price">₦1,500</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Assorted Meat','🍖',1500,'meat')">+</button>
+      </div>
+      <div class="menu-item" onclick="addItem('Fried Plantain','🍌',600,'plan')">
+        <div class="mi-img" style="background:#FFFAE8;">🍌</div>
+        <div class="mi-body">
+          <div class="mi-name">Fried Plantain (Dodo)</div>
+          <div class="mi-desc">Ripe & sweet. The perfect side to any rice or stew.</div>
+          <div class="mi-price">₦600</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Fried Plantain','🍌',600,'plan')">+</button>
+      </div>
+    </div>
+    <!-- Drinks -->
+    <div class="menu-section" id="sec-drinks">
+      <div class="menu-section-title">🥤 Cold Drinks</div>
+      <div class="menu-item" onclick="addItem('Zobo (Chilled)','🧃',500,'zobo')">
+        <div class="mi-img" style="background:#FFE8F0;">🧃</div>
+        <div class="mi-body">
+          <div class="mi-name">Zobo — Chilled</div>
+          <div class="mi-desc">Hibiscus drink with ginger & pineapple. Home-made by Mama.</div>
+          <div class="mi-price">₦500</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Zobo (Chilled)','🧃',500,'zobo')">+</button>
+      </div>
+      <div class="menu-item" onclick="addItem('Malta Guinness','🍺',400,'malta')">
+        <div class="mi-img" style="background:#F0F5FF;">🍺</div>
+        <div class="mi-body">
+          <div class="mi-name">Malta Guinness</div>
+          <div class="mi-desc">Cold. The classic Nigerian energy drink, chilled to perfection.</div>
+          <div class="mi-price">₦400</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Malta Guinness','🍺',400,'malta')">+</button>
+      </div>
+      <div class="menu-item" onclick="addItem('Kunu','🥛',400,'kunu')">
+        <div class="mi-img" style="background:#F8F5E8;">🥛</div>
+        <div class="mi-body">
+          <div class="mi-name">Kunu Aya</div>
+          <div class="mi-desc">Tiger nut milk drink, chilled. Traditional Northern delight.</div>
+          <div class="mi-price">₦400</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Kunu','🥛',400,'kunu')">+</button>
+      </div>
+    </div>
+    <!-- Extras -->
+    <div class="menu-section" id="sec-extras">
+      <div class="menu-section-title">🍰 Snacks & Extras</div>
+      <div class="menu-item" onclick="addItem('Puff Puff (6 pcs)','🍩',500,'puff')">
+        <div class="mi-img" style="background:#FFF8E8;">🍩</div>
+        <div class="mi-body">
+          <div class="mi-name">Puff Puff (6 pieces)</div>
+          <div class="mi-desc">Soft, hot, sweet. Made fresh. A Lokoja street food staple.</div>
+          <div class="mi-price">₦500</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Puff Puff (6 pcs)','🍩',500,'puff')">+</button>
+      </div>
+      <div class="menu-item" onclick="addItem('Akara (6 pcs)','🫓',600,'akara')">
+        <div class="mi-img" style="background:#FFF0E8;">🫓</div>
+        <div class="mi-body">
+          <div class="mi-name">Akara (6 pieces)</div>
+          <div class="mi-desc">Bean cakes, fried golden. Spiced with onions & peppers.</div>
+          <div class="mi-price">₦600</div>
+        </div>
+        <button class="mi-add" onclick="event.stopPropagation();addItem('Akara (6 pcs)','🫓',600,'akara')">+</button>
+      </div>
+    </div>
+    <div class="spacer-bottom" style="height:100px;"></div>
+  </div>
+  <button class="cart-fab hidden" id="cart-fab" onclick="goTo('s-cart')">
+    <span>🛒 View Cart</span>
+    <span id="fab-summary">0 items</span>
+    <span class="cfab-count" id="fab-count">0</span>
+  </button>
+</div>
+
+<!-- ████ SCREEN: CART ████ -->
+<div id="s-cart" class="screen">
+  <div class="sb"><div class="sb-time">9:41</div></div>
+  <div class="cart-header">
+    <button class="back-btn" style="margin-bottom:12px;" onclick="goBack()">←</button>
+    <div class="cart-title">Your Cart 🛒</div>
+    <div class="cart-from" id="cart-from">Mama Ngozi's Kitchen</div>
+  </div>
+  <div class="scroll">
+    <div class="cart-items" id="cart-items-list">
+      <!-- populated by JS -->
+    </div>
+    <div class="cart-address" style="margin-bottom:16px;">
+      <span class="ca-icon">📍</span>
+      <div class="ca-body">
+        <div class="ca-title">Plot 12, Ganaja Village Road</div>
+        <div class="ca-sub">Lokoja, Kogi State · ~2.4 km</div>
+      </div>
+      <span class="ca-ch" onclick="toast('📍 Address change coming soon!')">Change</span>
+    </div>
+    <div class="promo-row">
+      <input class="inp promo-inp" type="text" placeholder="Enter promo code" id="promo-code">
+      <button class="promo-apply" onclick="applyPromo()">Apply</button>
+    </div>
+    <div class="order-summary" id="order-summary">
+      <div class="os-row"><span>Subtotal</span><span id="cart-subtotal">₦0</span></div>
+      <div class="os-row"><span>Delivery fee</span><span>₦500</span></div>
+      <div class="os-row"><span>Service fee</span><span>₦100</span></div>
+      <div class="os-row" id="discount-row" style="display:none;color:var(--g);"><span>🎉 Promo (LOKOJA1)</span><span>−₦500</span></div>
+      <div class="os-row total"><span>Total</span><span id="cart-total">₦600</span></div>
+    </div>
+    <div class="payment-row">
+      <span class="pay-icon">💳</span>
+      <div>
+        <div class="pay-title">Paystack</div>
+        <div class="pay-sub">Card · Bank Transfer · USSD</div>
+      </div>
+      <span class="pay-ch">›</span>
+    </div>
+    <div class="checkout-btn-wrap">
+      <button class="btn btn-green btn-lg" onclick="placeOrder()" id="checkout-btn">Place Order • ₦600</button>
+    </div>
+    <div class="spacer-bottom"></div>
+  </div>
+</div>
+
+<!-- ████ SCREEN: ORDER PLACED ████ -->
+<div id="s-placed" class="screen">
+  <div class="placed-anim">✅</div>
+  <div class="placed-title">Order Placed! 🎉</div>
+  <div class="placed-sub">Your food is being prepared. A rider will be assigned shortly.</div>
+  <div class="placed-id">Order #ABL-2026-00<span id="order-num">42</span></div>
+  <div class="placed-btns">
+    <button class="btn btn-yellow btn-lg" onclick="goTo('s-track')">🛵 Track My Order</button>
+    <button class="btn btn-lg" style="background:rgba(255,255,255,.15);color:white;" onclick="goTo('s-home')">Back to Home</button>
+  </div>
+</div>
+
+<!-- ████ SCREEN: TRACKING ████ -->
+<div id="s-track" class="screen">
+  <div class="track-top">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="track-live"><div class="live-dot"></div><div class="live-text">Live · Order On The Way</div></div>
+    </div>
+    <div class="track-title">Your food is coming! 🛵</div>
+    <div class="track-id">Order #ABL-2026-0042 · Mama Ngozi's Kitchen</div>
+  </div>
+  <div class="map-box">
+    <svg class="map-grid" width="100%" height="100%" viewBox="0 0 342 210">
+      <line x1="0" y1="70" x2="342" y2="70" stroke="rgba(27,107,47,.2)" stroke-width="2" stroke-dasharray="8 5"/>
+      <line x1="0" y1="140" x2="342" y2="140" stroke="rgba(27,107,47,.2)" stroke-width="1.5" stroke-dasharray="8 5"/>
+      <line x1="90" y1="0" x2="90" y2="210" stroke="rgba(27,107,47,.2)" stroke-width="1.5" stroke-dasharray="8 5"/>
+      <line x1="200" y1="0" x2="200" y2="210" stroke="rgba(27,107,47,.2)" stroke-width="1.5" stroke-dasharray="8 5"/>
+      <path d="M 50 180 Q 90 140 130 100 Q 170 70 240 60 Q 290 50 310 45" stroke="rgba(27,107,47,.35)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="map-rider">🛵</div>
+    <div class="map-dest">📍</div>
+    <div class="map-restaurant">🏪</div>
+    <div class="map-eta">ETA: 8 min</div>
+  </div>
+  <div class="scroll">
+    <div class="track-steps">
+      <div class="ts">
+        <div class="ts-left"><div class="ts-dot done">✓</div><div class="ts-line done"></div></div>
+        <div class="ts-content"><div class="ts-title">Order Confirmed</div><div class="ts-sub">Mama Ngozi's accepted • 9:52am</div></div>
+      </div>
+      <div class="ts">
+        <div class="ts-left"><div class="ts-dot done">✓</div><div class="ts-line done"></div></div>
+        <div class="ts-content"><div class="ts-title">Preparing Your Food</div><div class="ts-sub">Your jollof is on the fire 🔥</div></div>
+      </div>
+      <div class="ts">
+        <div class="ts-left"><div class="ts-dot now">🛵</div><div class="ts-line next"></div></div>
+        <div class="ts-content"><div class="ts-title">Rider Picked Up</div><div class="ts-sub">Emeka is heading your way</div></div>
+      </div>
+      <div class="ts">
+        <div class="ts-left"><div class="ts-dot next">📍</div></div>
+        <div class="ts-content"><div class="ts-title">Delivered</div><div class="ts-sub">Enjoy your meal!</div></div>
+      </div>
+    </div>
+    <div class="rider-card">
+      <div class="rider-av">😊</div>
+      <div>
+        <div class="rider-name">Emeka Okonkwo</div>
+        <div class="rider-meta">🛵 Okada · ⭐ 4.9 · 234 deliveries</div>
+      </div>
+      <div class="rider-acts">
+        <button class="rider-act-btn" onclick="toast('📞 Calling Emeka…')">📞</button>
+        <button class="rider-act-btn" onclick="toast('💬 Chat coming soon!')">💬</button>
+      </div>
+    </div>
+    <div style="margin:0 24px 24px;background:var(--gl);border-radius:var(--rs);padding:14px 16px;">
+      <div style="font-size:11px;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Your Order</div>
+      <div id="track-order-items" style="font-size:14px;color:var(--blk);font-weight:500;line-height:1.8;"></div>
+      <div style="font-size:15px;font-weight:700;color:var(--g);margin-top:12px;padding-top:12px;border-top:1px solid var(--gb);" id="track-total">Total paid: ₦600</div>
+    </div>
+    <div style="padding:0 24px 24px;">
+      <button class="btn btn-outline btn-lg" onclick="toast('🆘 Support notified. We will contact you shortly.')">Need help with this order?</button>
+    </div>
+    <div class="spacer-bottom"></div>
+  </div>
+</div>
+
+<!-- ████ SCREEN: ORDERS HISTORY ████ -->
+<div id="s-orders" class="screen">
+  <div class="sb"><div class="sb-time">9:41</div></div>
+  <div class="orders-top">
+    <div class="orders-title">My Orders 📦</div>
+  </div>
+  <div class="order-tabs">
+    <div class="ot on" onclick="orderTab(this,'active')">Active</div>
+    <div class="ot" onclick="orderTab(this,'past')">Past Orders</div>
+    <div class="ot" onclick="orderTab(this,'cancelled')">Cancelled</div>
+  </div>
+  <div class="scroll">
+    <div id="orders-active">
+      <div class="order-card" onclick="goTo('s-track')">
+        <div class="order-card-top">
+          <div class="oc-icon" style="background:#FFF0E8;">🍛</div>
+          <div>
+            <div class="oc-rest">Mama Ngozi's Kitchen</div>
+            <div class="oc-items">Party Jollof Rice × 1, Zobo × 2</div>
+          </div>
+          <div class="oc-price">₦4,100</div>
+        </div>
+        <div class="order-card-foot">
+          <div class="ocf-status" style="color:var(--g);">🛵 On the way</div>
+          <div class="ocf-date">Today 9:52 AM</div>
+          <div class="ocf-reorder" onclick="event.stopPropagation();goTo('s-track')">Track →</div>
+        </div>
+      </div>
+    </div>
+    <div id="orders-past" style="display:none;">
+      <div class="order-card" onclick="toast('📋 Order details — coming soon!')">
+        <div class="order-card-top">
+          <div class="oc-icon" style="background:#FFF0E8;">🌯</div>
+          <div>
+            <div class="oc-rest">Lokoja Shawarma Spot</div>
+            <div class="oc-items">Chicken Shawarma × 2</div>
+          </div>
+          <div class="oc-price">₦3,600</div>
+        </div>
+        <div class="order-card-foot">
+          <div class="ocf-status" style="color:var(--gray);">✅ Delivered</div>
+          <div class="ocf-date">Yesterday 7:42 PM</div>
+          <div class="ocf-reorder">Reorder</div>
+        </div>
+      </div>
+      <div class="order-card" style="margin-top:12px;" onclick="toast('📋 Order details — coming soon!')">
+        <div class="order-card-top">
+          <div class="oc-icon" style="background:#FFF8E8;">🥩</div>
+          <div>
+            <div class="oc-rest">Musa Suya Junction</div>
+            <div class="oc-items">Suya (500g) × 1, Kunu × 1</div>
+          </div>
+          <div class="oc-price">₦3,200</div>
+        </div>
+        <div class="order-card-foot">
+          <div class="ocf-status" style="color:var(--gray);">✅ Delivered</div>
+          <div class="ocf-date">3 days ago 2:15 PM</div>
+          <div class="ocf-reorder">Reorder</div>
+        </div>
+      </div>
+    </div>
+    <div id="orders-cancelled" style="display:none;">
+      <div style="text-align:center;padding:60px 24px;color:var(--gray);">
+        <div style="font-size:48px;margin-bottom:12px;">🙅</div>
+        <div style="font-weight:700;font-size:16px;color:var(--blk);margin-bottom:6px;">No cancelled orders</div>
+        <div style="font-size:14px;">Great! Keep ordering 😊</div>
+      </div>
+    </div>
+    <div class="spacer-bottom"></div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="ni">🏠</span><span class="nl">Home</span></button>
+    <button class="nav-btn" onclick="navTo('search',this)"><span class="ni">🔍</span><span class="nl">Search</span></button>
+    <button class="nav-btn" onclick="navTo('cart',this)"><span class="ni">🛒</span><span class="nl">Cart</span></button>
+    <button class="nav-btn active" onclick="navTo('orders',this)"><span class="ni">📦</span><span class="nl">Orders</span></button>
+    <button class="nav-btn" onclick="navTo('profile',this)"><span class="ni">👤</span><span class="nl">Me</span></button>
+  </div>
+</div>
+
+<!-- ████ SCREEN: PROFILE ████ -->
+<div id="s-profile" class="screen">
+  <div class="sb" style="position:absolute;top:0;left:0;right:0;z-index:10;">
+    <div class="sb-time light">9:41</div>
+    <div class="sb-icons light">
+      <svg viewBox="0 0 14 12"><rect x="0" y="3" width="2" height="8" rx="1"/><rect x="3.5" y="2" width="2" height="9" rx="1"/><rect x="7" y="0.5" width="2" height="10.5" rx="1"/></svg>
+    </div>
+  </div>
+  <div class="profile-top">
+    <div class="profile-avatar">😊</div>
+    <div class="profile-name">Victor</div>
+    <div class="profile-phone">+234 803 000 0000</div>
+    <div class="profile-stats">
+      <div class="ps-item"><div class="ps-num">12</div><div class="ps-label">Orders</div></div>
+      <div class="ps-div"></div>
+      <div class="ps-item"><div class="ps-num">₦42k</div><div class="ps-label">Spent</div></div>
+      <div class="ps-div"></div>
+      <div class="ps-item"><div class="ps-num">⭐ 4.9</div><div class="ps-label">Rating</div></div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="profile-section">
+      <div class="profile-section-title">Account</div>
+      <div class="profile-item" onclick="toast('👤 Edit profile — coming soon!')">
+        <div class="pi-icon" style="background:#EEF8FF;">👤</div>
+        <div class="pi-text"><div class="pi-title">Edit Profile</div><div class="pi-sub">Name, photo, phone number</div></div>
+        <span class="pi-arrow">›</span>
+      </div>
+      <div class="profile-item" onclick="toast('📍 Saved addresses — coming soon!')">
+        <div class="pi-icon" style="background:#E8F5EC;">📍</div>
+        <div class="pi-text"><div class="pi-title">Saved Addresses</div><div class="pi-sub">Home, work & more</div></div>
+        <span class="pi-arrow">›</span>
+      </div>
+      <div class="profile-item" onclick="toast('💳 Payment methods — coming soon!')">
+        <div class="pi-icon" style="background:#FFF8E8;">💳</div>
+        <div class="pi-text"><div class="pi-title">Payment Methods</div><div class="pi-sub">Cards, bank transfer, USSD</div></div>
+        <span class="pi-arrow">›</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="profile-section">
+      <div class="profile-section-title">Preferences</div>
+      <div class="profile-item" onclick="toast('🔔 Notification settings — coming soon!')">
+        <div class="pi-icon" style="background:#FFF0E8;">🔔</div>
+        <div class="pi-text"><div class="pi-title">Notifications</div><div class="pi-sub">Order updates, promotions</div></div>
+        <span class="pi-arrow">›</span>
+      </div>
+      <div class="profile-item" onclick="toast('🗣️ Language: English (Nigeria) · Igala coming soon!')">
+        <div class="pi-icon" style="background:#F0F0FF;">🗣️</div>
+        <div class="pi-text"><div class="pi-title">Language</div><div class="pi-sub">English (Nigeria)</div></div>
+        <span class="pi-arrow">›</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="profile-section">
+      <div class="profile-section-title">More</div>
+      <div class="profile-item" onclick="goTo('s-rider')">
+        <div class="pi-icon" style="background:var(--y2);">🛵</div>
+        <div class="pi-text"><div class="pi-title">Become a Rider</div><div class="pi-sub">Earn money on your own schedule</div></div>
+        <span class="pi-arrow">›</span>
+      </div>
+      <div class="profile-item" onclick="toast('👥 Refer a friend — coming soon! Earn ₦500 per referral')">
+        <div class="pi-icon" style="background:#E8F5EC;">👥</div>
+        <div class="pi-text"><div class="pi-title">Refer & Earn</div><div class="pi-sub">Get ₦500 for every friend you invite</div></div>
+        <span class="pi-arrow">›</span>
+      </div>
+      <div class="profile-item" onclick="toast('❓ Help & Support — coming soon!')">
+        <div class="pi-icon" style="background:#F0F5FF;">❓</div>
+        <div class="pi-text"><div class="pi-title">Help & Support</div><div class="pi-sub">FAQs, contact us</div></div>
+        <span class="pi-arrow">›</span>
+      </div>
+      <div class="profile-item" onclick="toast('👋 Logged out. See you soon!')">
+        <div class="pi-icon" style="background:#FFE8E8;">🚪</div>
+        <div class="pi-text" style="color:#FF3B30;"><div class="pi-title" style="color:#FF3B30;">Log Out</div></div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:20px 24px 32px;"><div style="font-size:12px;color:var(--gray);">Àbùlà v0.1.0 — Pre-Alpha · Lokoja, Kogi State</div><div style="font-size:11px;color:var(--gb);margin-top:4px;">Made with ❤️ for Lokoja</div></div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="ni">🏠</span><span class="nl">Home</span></button>
+    <button class="nav-btn" onclick="navTo('search',this)"><span class="ni">🔍</span><span class="nl">Search</span></button>
+    <button class="nav-btn" onclick="navTo('cart',this)"><span class="ni">🛒</span><span class="nl">Cart</span></button>
+    <button class="nav-btn" onclick="navTo('orders',this)"><span class="ni">📦</span><span class="nl">Orders</span></button>
+    <button class="nav-btn active" onclick="navTo('profile',this)"><span class="ni">👤</span><span class="nl">Me</span></button>
+  </div>
+</div>
+
+<!-- ████ SCREEN: RIDER SIGNUP ████ -->
+<div id="s-rider" class="screen">
+  <div class="rider-hero">
+    <div class="rh-bg-circle" style="width:200px;height:200px;right:-60px;top:-60px;"></div>
+    <div class="rh-bg-circle" style="width:120px;height:120px;left:-30px;bottom:-30px;"></div>
+    <div class="rider-hero-emoji">🛵</div>
+    <button class="back-btn rider-hero-back" onclick="goBack()">←</button>
+  </div>
+  <div class="scroll">
+    <div class="rider-form">
+      <div class="rider-form-title">Ride with Àbùlà</div>
+      <div class="rider-form-sub">Earn on your own time. No boss. No fixed hours. Just deliver and earn — right here in Lokoja.</div>
+      <div class="rider-perks">
+        <div class="rp"><div class="rp-icon">💰</div><div class="rp-title">Up to ₦15k/day</div><div class="rp-sub">Top earners</div></div>
+        <div class="rp"><div class="rp-icon">🕐</div><div class="rp-title">Your hours</div><div class="rp-sub">Full flexibility</div></div>
+        <div class="rp"><div class="rp-icon">⚡</div><div class="rp-title">Fast payouts</div><div class="rp-sub">Daily to wallet</div></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="inp" type="text" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="inp" type="tel" placeholder="+234 800 000 0000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Vehicle Type</label>
+        <div class="vehicle-choice">
+          <div class="vc on" onclick="selectVehicle(this)"><div class="vc-icon">🛵</div><div class="vc-label">Okada</div></div>
+          <div class="vc" onclick="selectVehicle(this)"><div class="vc-icon">🚲</div><div class="vc-label">Bicycle</div></div>
+          <div class="vc" onclick="selectVehicle(this)"><div class="vc-icon">🏍️</div><div class="vc-label">Keke</div></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Area in Lokoja</label>
+        <input class="inp" type="text" placeholder="e.g. Ganaja, GRA, Felele…">
+      </div>
+      <button class="btn btn-green btn-lg" onclick="toast('🎉 Application received! We will call you within 24hrs.')">Apply to Ride →</button>
+      <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--gray);line-height:1.6;">By applying you agree to our Rider Terms.<br>We verify all riders before activation.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ SCREEN: NOTIFICATIONS ████ -->
+<div id="s-notif" class="screen">
+  <div class="sb"><div class="sb-time">9:41</div></div>
+  <div class="notif-top">
+    <button class="back-btn" style="margin-bottom:12px;" onclick="goBack()">←</button>
+    <div class="notif-title">Notifications 🔔</div>
+  </div>
+  <div class="scroll">
+    <div class="notif-item unread" onclick="goTo('s-track')">
+      <div class="ni-icon" style="background:var(--g3);">🛵</div>
+      <div class="ni-body">
+        <div class="ni-title">Rider picked up your order!</div>
+        <div class="ni-sub">Emeka is on the way. ETA 8 minutes to your location in Ganaja.</div>
+        <div class="ni-time">Just now</div>
+      </div>
+      <div class="ni-dot"></div>
+    </div>
+    <div class="notif-item unread" onclick="toast('🎁 Promo applied!')">
+      <div class="ni-icon" style="background:var(--y2);">🎁</div>
+      <div class="ni-body">
+        <div class="ni-title">You have a free delivery!</div>
+        <div class="ni-sub">Use code LOKOJA1 on your next order. Expires midnight tonight.</div>
+        <div class="ni-time">2 hours ago</div>
+      </div>
+      <div class="ni-dot"></div>
+    </div>
+    <div class="notif-item" onclick="toast('✅ Order delivered!')">
+      <div class="ni-icon" style="background:#FFF0E8;">✅</div>
+      <div class="ni-body">
+        <div class="ni-title">Order delivered successfully</div>
+        <div class="ni-sub">Your Chicken Shawarma from Lokoja Shawarma Spot was delivered. Rate your experience?</div>
+        <div class="ni-time">Yesterday 7:48 PM</div>
+      </div>
+    </div>
+    <div class="notif-item" onclick="toast('🍛 Mama Ngozi says hi!')">
+      <div class="ni-icon" style="background:#FFF0E8;">🍛</div>
+      <div class="ni-body">
+        <div class="ni-title">New menu at Mama Ngozi's!</div>
+        <div class="ni-sub">Oha soup + Semovita is now available. Try it today.</div>
+        <div class="ni-time">2 days ago</div>
+      </div>
+    </div>
+    <div class="notif-item" onclick="goTo('s-rider')">
+      <div class="ni-icon" style="background:var(--y2);">🛵</div>
+      <div class="ni-body">
+        <div class="ni-title">Earn money riding with Àbùlà</div>
+        <div class="ni-sub">Join 40+ riders earning daily in Lokoja. Sign up takes 2 minutes.</div>
+        <div class="ni-time">3 days ago</div>
+      </div>
+    </div>
+    <div class="spacer-bottom"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+</div><!-- /phone -->
+</div><!-- /app -->
+
+<script>
+// ── STATE ──
+let cart = {};
+let currentScreen = 's-splash';
+let screenHistory = [];
+let promoApplied = false;
+
+const RESTAURANTS = [
+  { name:"Mama Ngozi's Kitchen", emoji:"🍛", bg:"linear-gradient(135deg,#FF6B35,#E8430F)", rating:"4.8", time:"20–30", fee:"500", loc:"Ganaja" },
+  { name:"Lokoja Shawarma Spot", emoji:"🌯", bg:"linear-gradient(135deg,#8B4513,#6B3410)", rating:"4.6", time:"25–35", fee:"500", loc:"Phase 1" },
+  { name:"Musa Suya Junction", emoji:"🥩", bg:"linear-gradient(135deg,#CC3300,#991F00)", rating:"4.9", time:"15–25", fee:"400", loc:"Zango" },
+  { name:"Veggie Hub Lokoja", emoji:"🥗", bg:"linear-gradient(135deg,#228B22,#155215)", rating:"4.5", time:"18–28", fee:"350", loc:"GRA" },
+];
+
+// ── NAVIGATION ──
+function goTo(id) {
+  const current = document.querySelector('.screen.active');
+  if (current && current.id !== id) {
+    screenHistory.push(current.id);
+    current.classList.add('exit');
+    current.classList.remove('active');
+    setTimeout(() => current.classList.remove('exit'), 300);
+  }
+  const next = document.getElementById(id);
+  if (next) {
+    next.classList.add('active');
+    // reset scroll
+    const scr = next.querySelector('.scroll');
+    if (scr) scr.scrollTop = 0;
+    currentScreen = id;
+  }
+}
+
+function goBack() {
+  if (screenHistory.length > 0) {
+    const prev = screenHistory.pop();
+    const current = document.querySelector('.screen.active');
+    if (current) {
+      current.classList.remove('active');
+      current.style.transform = 'translateX(30px)';
+      current.style.opacity = '0';
+      setTimeout(() => { current.style.transform = ''; current.style.opacity = ''; }, 300);
+    }
+    const prevEl = document.getElementById(prev);
+    if (prevEl) {
+      prevEl.style.transform = 'translateX(-30px)';
+      prevEl.style.opacity = '0';
+      prevEl.classList.add('active');
+      setTimeout(() => { prevEl.style.transform = 'translateX(0)'; prevEl.style.opacity = '1'; }, 10);
+      setTimeout(() => { prevEl.style.transform = ''; prevEl.style.opacity = ''; }, 310);
+      currentScreen = prev;
+    }
+  }
+}
+
+function navTo(dest, btn) {
+  const map = { home:'s-home', search:'s-search', cart:'s-cart', orders:'s-orders', profile:'s-profile' };
+  screenHistory = [];
+  // update all navs
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => { if (b.textContent.includes(btn.querySelector('.nl').textContent)) b.classList.add('active'); });
+  btn.classList.add('active');
+  goTo(map[dest]);
+  if (dest === 'cart') renderCart();
+}
+
+// ── SPLASH AUTO-ADVANCE ──
+setTimeout(() => goTo('s-onboard'), 2200);
+
+// ── ONBOARDING ──
+let obStep = 0;
+const obData = [
+  { emoji:'🍛', title:'Your favourite <span>Lokoja food</span>,<br>delivered fast', sub:'From jollof rice to suya — get anything from your favourite local spots in minutes, delivered by trusted Okada riders.' },
+  { emoji:'🛵', title:'Track your rider<br>in <span>real time</span>', sub:'Watch your rider move across the map. Always know exactly where your food is — no more guessing.' },
+  { emoji:'💰', title:'Safe, easy<br><span>payments</span>', sub:'Pay with card, bank transfer or USSD via Paystack. 100% secure. Your money is safe.' },
+];
+function obNext() {
+  obStep++;
+  if (obStep >= obData.length) { goTo('s-login'); return; }
+  const d = obData[obStep];
+  document.getElementById('ob-emoji').textContent = d.emoji;
+  document.getElementById('ob-title').innerHTML = d.title;
+  document.getElementById('ob-sub').textContent = d.sub;
+  document.querySelectorAll('.ob-dot').forEach((el,i) => el.classList.toggle('a', i===obStep));
+  if (obStep === obData.length-1) document.getElementById('ob-next-btn').textContent = 'Get Started →';
+}
+
+// ── RESTAURANT OPEN ──
+function openRestaurant(idx) {
+  const r = RESTAURANTS[idx];
+  document.getElementById('r-hero-emoji').textContent = r.emoji;
+  document.getElementById('r-hero').style.background = r.bg;
+  document.getElementById('r-name').textContent = r.name;
+  document.getElementById('r-rating').textContent = r.rating;
+  document.getElementById('r-time').textContent = r.time;
+  document.getElementById('r-fee').textContent = r.fee;
+  document.getElementById('r-loc').textContent = r.loc;
+  document.getElementById('cart-from').textContent = r.name;
+  goTo('s-restaurant');
+  updateFab();
+}
+
+// ── CART ──
+function addItem(name, emoji, price, id) {
+  if (!cart[id]) cart[id] = { name, emoji, price, qty: 0 };
+  cart[id].qty++;
+  updateFab();
+  toast(`${emoji} Added to cart!`);
+}
+
+function updateFab() {
+  const total = Object.values(cart).reduce((s,i) => s + i.qty, 0);
+  const value = Object.values(cart).reduce((s,i) => s + i.price * i.qty, 0);
+  const fab = document.getElementById('cart-fab');
+  if (total > 0) {
+    fab.classList.remove('hidden');
+    document.getElementById('fab-count').textContent = total;
+    document.getElementById('fab-summary').textContent = `₦${value.toLocaleString()}`;
+  } else {
+    fab.classList.add('hidden');
+  }
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-items-list');
+  const items = Object.values(cart);
+  if (!items.length) {
+    el.innerHTML = `<div style="text-align:center;padding:60px 24px;color:var(--gray);"><div style="font-size:48px;margin-bottom:12px;">🛒</div><div style="font-weight:700;font-size:16px;color:var(--blk);margin-bottom:6px;">Your cart is empty</div><div style="font-size:14px;">Add something delicious!</div></div>`;
+    document.getElementById('checkout-btn').style.opacity = '0.5';
+    updateTotals();
+    return;
+  }
+  el.innerHTML = items.map(item => `
+    <div class="ci">
+      <div class="ci-img">${item.emoji}</div>
+      <div class="ci-body">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-price">₦${item.price.toLocaleString()}</div>
+      </div>
+      <div class="ci-qty">
+        <button class="ci-btn" onclick="changeQty('${Object.keys(cart).find(k=>cart[k]===item)}', -1)">−</button>
+        <span class="ci-n">${item.qty}</span>
+        <button class="ci-btn" onclick="changeQty('${Object.keys(cart).find(k=>cart[k]===item)}', 1)">+</button>
+      </div>
+    </div>
+  `).join('');
+  updateTotals();
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) delete cart[id];
+  renderCart();
+  updateFab();
+}
+
+function updateTotals() {
+  const subtotal = Object.values(cart).reduce((s,i) => s + i.price * i.qty, 0);
+  const discount = promoApplied ? 500 : 0;
+  const total = subtotal + 600 - discount;
+  document.getElementById('cart-subtotal').textContent = `₦${subtotal.toLocaleString()}`;
+  document.getElementById('cart-total').textContent = `₦${Math.max(total,600).toLocaleString()}`;
+  document.getElementById('checkout-btn').textContent = `Place Order • ₦${Math.max(total,600).toLocaleString()}`;
+  // track screen too
+  const trackItems = document.getElementById('track-order-items');
+  const trackTotal = document.getElementById('track-total');
+  if (trackItems) {
+    trackItems.innerHTML = Object.values(cart).map(i => `${i.emoji} ${i.name} × ${i.qty}`).join('<br>') || '🍛 Party Jollof Rice × 1<br>🧃 Zobo × 2';
+  }
+  if (trackTotal) trackTotal.textContent = `Total paid: ₦${Math.max(total,600).toLocaleString()}`;
+}
+
+function applyPromo() {
+  const code = document.getElementById('promo-code').value.trim().toUpperCase();
+  if (code === 'LOKOJA1') {
+    promoApplied = true;
+    document.getElementById('discount-row').style.display = 'flex';
+    updateTotals();
+    toast('🎉 Promo code applied! ₦500 off delivery');
+  } else {
+    toast('❌ Invalid promo code');
+  }
+}
+
+function placeOrder() {
+  const items = Object.values(cart);
+  if (!items.length) { toast('🛒 Add items to your cart first!'); return; }
+  document.getElementById('order-num').textContent = Math.floor(Math.random()*90+10);
+  goTo('s-placed');
+}
+
+// ── SEARCH ──
+const searchData = [
+  { name:"Party Jollof Rice", sub:"Mama Ngozi's Kitchen", emoji:"🍛", bg:"#FFF0E8", screen:0 },
+  { name:"Egusi Soup", sub:"Mama Ngozi's Kitchen", emoji:"🫕", bg:"#F0F8F0", screen:0 },
+  { name:"Chicken Shawarma", sub:"Lokoja Shawarma Spot", emoji:"🌯", bg:"#FFF5E8", screen:1 },
+  { name:"Suya (500g)", sub:"Musa Suya Junction", emoji:"🥩", bg:"#FFF0E8", screen:2 },
+  { name:"Zobo Drink", sub:"Mama Ngozi's Kitchen", emoji:"🧃", bg:"#FFE8F0", screen:0 },
+  { name:"Puff Puff", sub:"Mama Ngozi's Kitchen", emoji:"🍩", bg:"#FFF8E8", screen:0 },
+  { name:"Mama Ngozi's Kitchen", sub:"Ganaja · ⭐ 4.8", emoji:"🏪", bg:"#E8F5EC", screen:0 },
+  { name:"Musa Suya Junction", sub:"Zango · ⭐ 4.9", emoji:"🏪", bg:"#E8F5EC", screen:2 },
+];
+
+function liveSearch(val) {
+  const recent = document.getElementById('search-recent');
+  const results = document.getElementById('search-results');
+  const label = document.getElementById('results-label');
+  if (!val.trim()) { recent.style.display=''; results.style.display='none'; return; }
+  recent.style.display='none'; results.style.display='';
+  const matches = searchData.filter(d => d.name.toLowerCase().includes(val.toLowerCase()) || d.sub.toLowerCase().includes(val.toLowerCase()));
+  label.textContent = matches.length ? `${matches.length} result${matches.length>1?'s':''} for "${val}"` : `No results for "${val}"`;
+  results.innerHTML = '<div style="padding:8px 24px 4px;font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;" id="results-label">' + label.textContent + '</div>' +
+    (matches.length ? matches.map(m => `
+      <div class="search-result" onclick="openRestaurant(${m.screen});document.getElementById('search-inp').value='';">
+        <div class="search-result-icon" style="background:${m.bg};">${m.emoji}</div>
+        <div><div class="search-result-name">${m.name}</div><div class="search-result-sub">${m.sub}</div></div>
+        <span class="search-result-arrow">›</span>
+      </div>
+    `).join('') : '<div style="text-align:center;padding:40px 24px;color:var(--gray);"><div style="font-size:40px;margin-bottom:10px;">🔍</div><div>No food or restaurant found</div></div>');
+}
+
+function fillSearch(val) {
+  const inp = document.getElementById('search-inp');
+  inp.value = val;
+  liveSearch(val);
+}
+
+// ── MISC ──
+function filterCat(el, cat) {
+  document.querySelectorAll('.chip-row .chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  toast(`Filtering: ${el.textContent.trim()}`);
+}
+
+function toggleHeart(btn) {
+  btn.textContent = btn.textContent === '🤍' ? '❤️' : '🤍';
+  toast(btn.textContent === '❤️' ? '❤️ Added to favourites' : '💔 Removed from favourites');
+}
+
+function orderTab(el, tab) {
+  document.querySelectorAll('.ot').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('orders-active').style.display = tab==='active'?'':'none';
+  document.getElementById('orders-past').style.display = tab==='past'?'':'none';
+  document.getElementById('orders-cancelled').style.display = tab==='cancelled'?'':'none';
+}
+
+function selectVehicle(el) {
+  document.querySelectorAll('.vc').forEach(v => v.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function scrollMenuTo(sec, tab) {
+  document.querySelectorAll('.mct').forEach(t => t.classList.remove('on'));
+  tab.classList.add('on');
+  const el = document.getElementById('sec-' + sec);
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ── TOAST ──
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+</script>
+</body>
+</html>
